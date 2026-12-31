@@ -1,0 +1,81 @@
+---
+import {
+  getCategoryPath,
+  type Post,
+  getCategoryCounts,
+} from '../lib/site';
+
+interface Props {
+  posts: Post[];
+  activeCategory?: string;
+}
+
+const { posts, activeCategory } = Astro.props;
+const categories = getCategoryCounts(posts);
+const total = posts.length;
+---
+
+<aside class="sticky top-28 hidden self-start lg:block" data-pagefind-ignore>
+  <div class="rounded-xl bg-panel px-5 py-5 shadow-sm dark:bg-night-panel-strong">
+    <p class="mb-3 px-1 text-sm font-semibold text-ink dark:text-night-ink">
+      分类
+    </p>
+
+    <ul class="space-y-1">
+      <li>
+        <a
+          href="/blog/"
+          aria-current={!activeCategory ? 'page' : undefined}
+          class:list={[
+            'flex items-center justify-between border-l-2 px-3 py-2 text-sm transition-colors',
+            !activeCategory
+              ? 'border-accent bg-page font-medium text-ink dark:border-night-accent dark:bg-night-panel'
+              : 'border-transparent text-muted hover:border-line-strong hover:text-ink dark:text-night-muted dark:hover:border-night-line-strong dark:hover:text-night-ink',
+          ]}
+        >
+          <span>所有文章</span>
+          <span class="tabular-nums text-xs">{total}</span>
+        </a>
+      </li>
+
+      {
+        categories.map((category) => (
+          <li>
+            <a
+              href={getCategoryPath(category.name)}
+              aria-current={
+                activeCategory === category.name ? 'page' : undefined
+              }
+              class:list={[
+                'flex items-center justify-between gap-3 border-l-2 px-3 py-2 text-sm transition-colors',
+                activeCategory === category.name
+                  ? 'border-accent bg-page font-medium text-ink dark:border-night-accent dark:bg-night-panel'
+                  : 'border-transparent text-muted hover:border-line-strong hover:text-ink dark:text-night-muted dark:hover:border-night-line-strong dark:hover:text-night-ink',
+              ]}
+            >
+              <span class="truncate">{category.name}</span>
+              <span class="tabular-nums text-xs">{category.count}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      categories.length === 0 && (
+        <p class="mt-2 px-3 text-xs leading-5 text-faint dark:text-night-faint">
+          文章有了分类后，新的分类会出现在这里。
+        </p>
+      )
+    }
+
+    <div class="mt-4 border-t border-line/80 pt-3 dark:border-night-line/70">
+      <a
+        href="/tags/"
+        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-page hover:text-ink dark:text-night-muted dark:hover:bg-night-panel dark:hover:text-night-ink"
+      >
+        <span>全部标签</span>
+      </a>
+    </div>
+  </div>
+</aside>

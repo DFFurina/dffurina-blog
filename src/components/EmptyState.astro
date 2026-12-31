@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  icon?: string;
+  title: string;
+  description?: string;
+  class?: string;
+}
+
+const {
+  icon = 'newspaper',
+  title,
+  description,
+  class: className = '',
+} = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex min-h-56 flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong/80 px-6 py-12 text-center dark:border-night-line',
+    className,
+  ]}
+>
+  <span
+    class="mb-3 grid size-11 place-items-center rounded-full bg-panel text-muted dark:bg-night-panel-strong dark:text-night-muted"
+  >
+    <Icon name={icon} class="size-5" />
+  </span>
+  <p class="font-medium text-ink dark:text-night-ink">{title}</p>
+  {
+    description && (
+      <p class="mt-1.5 max-w-md text-sm leading-6 text-muted dark:text-night-muted">
+        {description}
+      </p>
+    )
+  }
+</div>

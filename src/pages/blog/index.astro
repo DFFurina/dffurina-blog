@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogIndex from '../../components/BlogIndex.astro';
+import {
+  POSTS_PER_PAGE,
+  getPosts,
+  getTotalPages,
+} from '../../lib/site';
+
+const allPosts = await getPosts();
+const totalPages = getTotalPages(allPosts.length);
+const posts = allPosts.slice(0, POSTS_PER_PAGE);
+---
+
+<BaseLayout title="文章" description="DFFurina 的全部文章">
+  <BlogIndex
+    posts={posts}
+    allPosts={allPosts}
+    page={1}
+    totalPages={totalPages}
+    title="博文"
+    subtitle="思考、记录，以及一些还在途中的事。"
+  />
+</BaseLayout>

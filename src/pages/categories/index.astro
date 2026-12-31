@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  getCategoryCounts,
+  getCategoryPath,
+  getPosts,
+} from '../../lib/site';
+
+const posts = await getPosts();
+const categories = getCategoryCounts(posts);
+---
+
+<BaseLayout title="分类" description="按分类浏览 DFFurina 的文章">
+  <div class="mx-auto max-w-3xl px-5 pb-16 pt-28 sm:px-6 sm:pt-32">
+    <a
+      href="/blog/"
+      class="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent dark:text-night-muted dark:hover:text-night-accent"
+    >
+      <Icon name="arrow-left" class="size-4" />
+      <span>全部文章</span>
+    </a>
+
+    <header class="pb-8 pt-5">
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">分类</h1>
+      <p class="mt-2 text-muted dark:text-night-muted">
+        按主题整理的文章集合。
+      </p>
+    </header>
+
+    {
+      categories.length > 0 ? (
+        <div class="grid gap-4 sm:grid-cols-2">
+          {categories.map((category) => (
+            <a
+              href={getCategoryPath(category.name)}
+              class="group flex items-center justify-between rounded-xl bg-panel px-5 py-4 transition hover:-translate-y-0.5 hover:bg-panel-strong dark:bg-night-panel-strong dark:hover:bg-night-line"
+            >
+              <div class="min-w-0">
+                <p class="truncate font-medium text-ink dark:text-night-ink">
+                  {category.name}
+                </p>
+                <p class="mt-1 text-xs text-muted dark:text-night-muted">
+                  {category.count} 篇文章
+                </p>
+              </div>
+              <Icon
+                name="arrow-up-right"
+                class="size-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent dark:text-night-muted dark:group-hover:text-night-accent"
+              />
+            </a>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon="folder-open"
+          title="还没有分类"
+          description="文章设置分类后，会自动出现在这里。"
+        />
+      )
+    }
+  </div>
+</BaseLayout>

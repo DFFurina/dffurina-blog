@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="搜索" description="搜索 DFFurina 的文章">
+  <section class="mx-auto max-w-3xl px-5 pb-16 pt-28 sm:px-6 sm:pt-32" data-pagefind-ignore>
+    <header class="pb-8 text-center">
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">搜索</h1>
+      <p class="mt-2 text-muted dark:text-night-muted">
+        搜索文章标题和正文
+      </p>
+    </header>
+
+    <form role="search" class="mx-auto" data-search-form>
+      <label for="search-input" class="sr-only">搜索文章</label>
+      <div class="relative">
+        <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-faint dark:text-night-faint">
+          <Icon name="search" class="size-5" />
+        </span>
+        <input
+          id="search-input"
+          name="q"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="输入关键词…"
+          class="h-13 w-full rounded-full border border-line bg-page px-12 text-base text-ink shadow-sm outline-none transition placeholder:text-faint focus:border-accent/60 focus:ring-4 focus:ring-accent/10 dark:border-night-line dark:bg-night-panel dark:text-night-ink dark:placeholder:text-night-faint dark:focus:border-night-accent/60 dark:focus:ring-night-accent/10"
+        />
+        <kbd class="pointer-events-none absolute right-5 top-1/2 hidden -translate-y-1/2 rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] text-faint sm:block dark:border-night-line dark:bg-night-panel-strong dark:text-night-faint">
+          Ctrl K
+        </kbd>
+      </div>
+    </form>
+
+    <p
+      class="mt-5 min-h-6 text-center text-sm text-muted dark:text-night-muted"
+      data-search-status
+      aria-live="polite"
+    >
+      输入关键词开始搜索。
+    </p>
+
+    <div class="search-results mt-6 space-y-4" data-search-results></div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('search-input');
+      const form = document.querySelector('[data-search-form]');
+      const status = document.querySelector('[data-search-status]');
+      const results = document.querySelector('[data-search-results]');
+      if (!input || !form || !status || !results) return;
+
+      let pagefind;
+      let timer;
+
+      const setStatus = (text) => {
+        status.textContent = text;
+      };
+
+      const clearResults = () => {
+        results.replaceChildren();
+      };
+
+      const renderResults = (items, query) => {
+        clearResults();
+
+        if (items.length === 0) {
+          setStatus(`没有找到与“${query}”相关的内容。`);
+          return;
+        }
+
+        setStatus(`共找到 ${items.length} 条结果。`);
+
+        for (const data of items) {
+
+          const article = document.createElement('article');
+          article.className =
+            'rounded-2xl border border-line/80 bg-page/60 p-5 transition-colors hover:border-line-strong dark:border-night-line dark:bg-night-panel/60 dark:hover:border-night-line-strong';
+
+          const link = document.createElement('a');
+          link.href = `/${String(data.url).replace(/^\//, '')}`;
+          link.className = 'block no-underline';
+
+          const title = document.createElement('h2');
+          title.className =
+            'break-words text-lg font-bold leading-7 tracking-tight text-ink transition-colors group-hover:text-accent dark:text-night-ink';
+          title.textContent = data.meta?.title || '未命名页面';
+
+          const excerpt = document.createElement('p');
+          excerpt.className =
+            'mt-2 text-sm leading-6 text-muted dark:text-night-muted';
+          excerpt.innerHTML = data.excerpt || '';
+
+          link.append(title, excerpt);
+          article.append(link);
+          results.append(article);
+        }
+      };
+
+      const ensurePagefind = async () => {
+        if (!pagefind) {
+          pagefind = await import('/pagefind/pagefind.js');
+        }
+        return pagefind;
+      };
+
+      const search = async (rawQuery) => {
+        const query = rawQuery.trim();
+
+        if (!query) {
+          clearResults();
+          setStatus('输入关键词开始搜索。');
+          return;
+        }
+
+        setStatus('搜索中…');
+
+        try {
+          const api = await ensurePagefind();
+          const response = await api.search(query);
+          const items = await Promise.all(
+            response.results.slice(0, 12).map((result) => result.data()),
+          );
+          renderResults(items, query);
+        } catch (error) {
+          console.error('Search failed', error);
+          clearResults();
+          setStatus('搜索索引尚未生成，请先运行 pnpm build，再运行 pnpm preview。');
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      input.value = params.get('q') || '';
+
+      const startInitialSearch = () => {
+        const query = input.value.trim();
+        if (query) search(query);
+        else if (params.get('focus') === '1') input.focus();
+      };
+
+      if (document.readyState === 'complete') {
+        window.setTimeout(startInitialSearch, 0);
+      } else {
+        window.addEventListener('load', startInitialSearch, { once: true });
+      }
+
+      const onInput = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          const query = input.value.trim();
+          const url = new URL(window.location.href);
+
+          if (query) url.searchParams.set('q', query);
+          else url.searchParams.delete('q');
+          url.searchParams.delete('focus');
+
+          window.history.replaceState({}, '', url);
+          search(query);
+        }, 180);
+      };
+
+      input.addEventListener('input', onInput);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        window.clearTimeout(timer);
+        search(input.value);
+      });
+    })();
+  </script>
+</BaseLayout>

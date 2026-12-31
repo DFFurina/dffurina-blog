@@ -1,0 +1,102 @@
+---
+import type { Post } from '../lib/site';
+import { getCategoryPath } from '../lib/site';
+import PostCard from './PostCard.astro';
+import SidebarCategories from './SidebarCategories.astro';
+import Pagination from './Pagination.astro';
+import EmptyState from './EmptyState.astro';
+
+interface Props {
+  posts: Post[];
+  allPosts: Post[];
+  page: number;
+  totalPages: number;
+  title: string;
+  subtitle: string;
+  base?: string;
+  activeCategory?: string;
+}
+
+const {
+  posts,
+  allPosts,
+  page,
+  totalPages,
+  title,
+  subtitle,
+  base = '/blog/',
+  activeCategory,
+} = Astro.props;
+
+const categories = [
+  ...new Set(allPosts.map((post) => post.data.category)),
+];
+---
+
+<div class="mx-auto max-w-6xl px-5 pb-16 pt-28 sm:px-6 sm:pt-32">
+  <header class="pb-10 text-center">
+    <h1 class="break-words text-3xl font-extrabold tracking-tight sm:text-4xl md:text-6xl">
+      {title}
+    </h1>
+    <p class="mt-3 text-base leading-7 text-muted dark:text-night-muted sm:text-lg">
+      {subtitle}
+    </p>
+  </header>
+
+  <div class="mb-8 flex flex-wrap justify-center gap-2 lg:hidden">
+    <a
+      href="/blog/"
+      class:list={[
+        'rounded-full border px-3 py-1 text-xs transition-colors',
+        !activeCategory
+          ? 'border-accent/40 bg-accent-soft text-accent dark:border-night-accent/40 dark:bg-night-accent-soft dark:text-night-accent'
+          : 'border-line text-muted hover:border-line-strong hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:text-night-ink',
+      ]}
+    >
+      所有文章
+    </a>
+    {
+      categories.map((category) => (
+        <a
+          href={getCategoryPath(category)}
+          class:list={[
+            'rounded-full border px-3 py-1 text-xs transition-colors',
+            activeCategory === category
+              ? 'border-accent/40 bg-accent-soft text-accent dark:border-night-accent/40 dark:bg-night-accent-soft dark:text-night-accent'
+              : 'border-line text-muted hover:border-line-strong hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:text-night-ink',
+          ]}
+        >
+          {category}
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+    <SidebarCategories posts={allPosts} activeCategory={activeCategory} />
+
+    <div class="min-w-0">
+      {
+        posts.length > 0 ? (
+          <div class="border-t border-line/80 dark:border-night-line/70">
+            {posts.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon="file-pen-line"
+            title="这里还没有文章"
+            description="第一篇文章写出来后，就会出现在这里。"
+          />
+        )
+      }
+
+      {
+        totalPages > 1 && (
+          <Pagination page={page} totalPages={totalPages} base={base} />
+        )
+      }
+    </div>
+  </div>
+</div>

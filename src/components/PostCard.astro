@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+import type { Post } from '../lib/site';
+import {
+  formatDate,
+  getPostPath,
+  getReadingMinutes,
+  getTagPath,
+} from '../lib/site';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const date = formatDate(post.data.publishedAt);
+const minutes = getReadingMinutes(post);
+---
+
+<article class="group grid gap-2 border-b border-line/80 py-8 first:pt-2 last:border-b-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 dark:border-night-line/70">
+  <div class="pt-1 text-sm font-medium text-muted dark:text-night-muted">
+    <span class="sr-only">发布于 </span>
+    <time datetime={post.data.publishedAt.toISOString()}>{date}</time>
+  </div>
+
+  <div class="min-w-0">
+    <h2 class="break-words text-2xl font-bold leading-8 tracking-tight">
+      <a
+        href={getPostPath(post)}
+        class="text-ink transition-colors hover:text-accent dark:text-night-ink dark:hover:text-night-accent"
+      >
+        {post.data.title}
+      </a>
+    </h2>
+
+    {
+      post.data.tags.length > 0 && (
+        <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+          {post.data.tags.map((tag) => (
+            <a
+              href={getTagPath(tag)}
+              class="text-sm font-medium text-ink transition-colors hover:text-accent dark:text-night-ink dark:hover:text-night-accent"
+            >
+              {tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <p class="mt-3 text-base leading-7 text-muted dark:text-night-muted">
+      {post.data.description}
+    </p>
+
+    <div class="mt-3 flex items-center gap-1.5 text-xs text-muted dark:text-night-muted">
+      <Icon name="clock-3" class="size-[18px]" />
+      <span>预计阅读时长：{minutes} 分钟</span>
+    </div>
+  </div>
+</article>

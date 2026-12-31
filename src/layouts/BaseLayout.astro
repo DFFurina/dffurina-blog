@@ -1,0 +1,164 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noIndex?: boolean;
+}
+
+const { title, description = SITE.description, noIndex = false } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const canonical = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : undefined;
+const ogImage = Astro.site
+  ? new URL('/me.png', Astro.site).toString()
+  : '/me.png';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta
+      name="robots"
+      content={noIndex ? 'noindex, nofollow' : 'index, follow'}
+    />
+    <meta name="theme-color" content="#f9f9fb" data-theme-color />
+    <meta name="color-scheme" content="light dark" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href="/feed.xml"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <script is:inline>
+      (() => {
+        const STORAGE_KEY = 'theme';
+        const root = document.documentElement;
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const readStored = () => {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) return saved;
+          } catch {}
+
+          const match = document.cookie.match(
+            new RegExp(`(?:^|; )${STORAGE_KEY}=([^;]+)`),
+          );
+          return match ? decodeURIComponent(match[1]) : null;
+        };
+
+        const getMode = () => {
+          const saved = readStored();
+          return saved === 'light' ||
+            saved === 'dark' ||
+            saved === 'miku' ||
+            saved === 'system'
+            ? saved
+            : 'system';
+        };
+
+        const saveMode = (mode) => {
+          try {
+            localStorage.setItem(STORAGE_KEY, mode);
+          } catch {}
+          document.cookie = `${STORAGE_KEY}=${encodeURIComponent(mode)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        };
+
+        const apply = () => {
+          const mode = getMode();
+          const dark =
+            mode === 'dark' ||
+            ((mode === 'system' || mode === 'miku') && media.matches);
+
+          root.classList.toggle('dark', dark);
+          root.dataset.theme = mode;
+          root.style.colorScheme = dark ? 'dark' : 'light';
+
+          document
+            .querySelectorAll('[data-theme-option]')
+            .forEach((button) => {
+              button.setAttribute(
+                'aria-pressed',
+                String(button.dataset.themeOption === mode),
+              );
+            });
+
+          const themeColor = document.querySelector('[data-theme-color]');
+          if (themeColor) {
+            themeColor.setAttribute(
+              'content',
+              mode === 'miku' ? '#39c5bb' : dark ? '#111215' : '#f9f9fb',
+            );
+          }
+        };
+
+        apply();
+        document.addEventListener('DOMContentLoaded', apply);
+        window.addEventListener('pageshow', apply);
+        window.addEventListener('storage', apply);
+        document.addEventListener('astro:after-swap', apply);
+        media.addEventListener('change', apply);
+
+        document.addEventListener('click', (event) => {
+          const target = event.target;
+          const button =
+            target instanceof Element
+              ? target.closest('[data-theme-option]')
+              : null;
+          if (!(button instanceof HTMLElement)) return;
+
+          saveMode(button.dataset.themeOption);
+          apply();
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            const input = document.getElementById('search-input');
+            if (window.location.pathname === '/search/' && input) {
+              input.focus();
+              input.select?.();
+              return;
+            }
+            window.location.href = '/search/?focus=1';
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,99 @@
+---
+import house from 'lucide-static/icons/house.svg?raw';
+import newspaper from 'lucide-static/icons/newspaper.svg?raw';
+import folderGit from 'lucide-static/icons/folder-git-2.svg?raw';
+import userRound from 'lucide-static/icons/user-round.svg?raw';
+import search from 'lucide-static/icons/search.svg?raw';
+import sun from 'lucide-static/icons/sun.svg?raw';
+import moon from 'lucide-static/icons/moon.svg?raw';
+import monitor from 'lucide-static/icons/monitor.svg?raw';
+import palette from 'lucide-static/icons/palette.svg?raw';
+import rss from 'lucide-static/icons/rss.svg?raw';
+import mail from 'lucide-static/icons/mail.svg?raw';
+import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import arrowUp from 'lucide-static/icons/arrow-up.svg?raw';
+import arrowDown from 'lucide-static/icons/arrow-down.svg?raw';
+import calendarDays from 'lucide-static/icons/calendar-days.svg?raw';
+import clock from 'lucide-static/icons/clock-3.svg?raw';
+import tag from 'lucide-static/icons/tag.svg?raw';
+import hash from 'lucide-static/icons/hash.svg?raw';
+import chevronRight from 'lucide-static/icons/chevron-right.svg?raw';
+import chevronDown from 'lucide-static/icons/chevron-down.svg?raw';
+import externalLink from 'lucide-static/icons/external-link.svg?raw';
+import arrowUpRight from 'lucide-static/icons/arrow-up-right.svg?raw';
+import terminal from 'lucide-static/icons/terminal.svg?raw';
+import boxes from 'lucide-static/icons/boxes.svg?raw';
+import smartphone from 'lucide-static/icons/smartphone.svg?raw';
+import notebookPen from 'lucide-static/icons/notebook-pen.svg?raw';
+import gamepad from 'lucide-static/icons/gamepad-2.svg?raw';
+import folderOpen from 'lucide-static/icons/folder-open.svg?raw';
+import messageSquare from 'lucide-static/icons/message-square-text.svg?raw';
+import lightbulb from 'lucide-static/icons/lightbulb.svg?raw';
+import sparkles from 'lucide-static/icons/sparkles.svg?raw';
+import compass from 'lucide-static/icons/compass.svg?raw';
+import filePen from 'lucide-static/icons/file-pen-line.svg?raw';
+import bookOpen from 'lucide-static/icons/book-open-text.svg?raw';
+import circleAlert from 'lucide-static/icons/circle-alert.svg?raw';
+import listTree from 'lucide-static/icons/list-tree.svg?raw';
+import list from 'lucide-static/icons/list.svg?raw';
+import circleUser from 'lucide-static/icons/circle-user-round.svg?raw';
+import codeXml from 'lucide-static/icons/code-xml.svg?raw';
+import coffee from 'lucide-static/icons/coffee.svg?raw';
+
+const icons = {
+  house,
+  newspaper,
+  'folder-git-2': folderGit,
+  'user-round': userRound,
+  search,
+  sun,
+  moon,
+  monitor,
+  palette,
+  rss,
+  mail,
+  'arrow-left': arrowLeft,
+  'arrow-right': arrowRight,
+  'arrow-up': arrowUp,
+  'arrow-down': arrowDown,
+  'calendar-days': calendarDays,
+  'clock-3': clock,
+  tag,
+  hash,
+  'chevron-right': chevronRight,
+  'chevron-down': chevronDown,
+  'external-link': externalLink,
+  'arrow-up-right': arrowUpRight,
+  terminal,
+  boxes,
+  smartphone,
+  'notebook-pen': notebookPen,
+  'gamepad-2': gamepad,
+  'folder-open': folderOpen,
+  'message-square-text': messageSquare,
+  lightbulb,
+  sparkles,
+  compass,
+  'file-pen-line': filePen,
+  'book-open-text': bookOpen,
+  'circle-alert': circleAlert,
+  'list-tree': listTree,
+  list,
+  'circle-user-round': circleUser,
+  'code-xml': codeXml,
+  coffee,
+};
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className = 'size-4' } = Astro.props;
+const svg = ((icons as Record<string, string>)[name] ?? icons['circle-alert'])
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace('<svg', `<svg class="app-icon ${className}" aria-hidden="true"`);
+---
+
+<Fragment set:html={svg} />

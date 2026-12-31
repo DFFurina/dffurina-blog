@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogIndex from '../../../components/BlogIndex.astro';
+import {
+  POSTS_PER_PAGE,
+  getPosts,
+  getTotalPages,
+  type Post,
+} from '../../../lib/site';
+
+interface Props {
+  posts: Post[];
+  page: number;
+  totalPages: number;
+}
+
+export async function getStaticPaths() {
+  const allPosts = await getPosts();
+  const totalPages = getTotalPages(allPosts.length);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const page = index + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        page,
+        totalPages,
+        posts: allPosts.slice(
+          (page - 1) * POSTS_PER_PAGE,
+          page * POSTS_PER_PAGE,
+        ),
+      },
+    };
+  });
+}
+
+const { posts, page, totalPages } = Astro.props;
+const allPosts = await getPosts();
+---
+
+<BaseLayout title={`文章 - 第 ${page} 页`} description="DFFurina 的全部文章">
+  <BlogIndex
+    posts={posts}
+    allPosts={allPosts}
+    page={page}
+    totalPages={totalPages}
+    title="博文"
+    subtitle="思考、记录，以及一些尚未完成的事。"
+  />
+</BaseLayout>

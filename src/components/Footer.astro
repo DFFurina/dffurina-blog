@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../config';
+
+const year = new Date().getFullYear();
+const buildTime = new Date().toUTCString();
+---
+
+<footer class="mt-20 pb-8" data-pagefind-ignore>
+  <div
+    class="mx-auto flex max-w-5xl select-none flex-col items-center px-5 text-center text-sm text-faint dark:text-night-faint"
+  >
+    <p class="mb-2">Have a nice day.</p>
+
+    <div class="mb-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+      <span>{SITE.author}</span>
+      <span aria-hidden="true">•</span>
+      <span>© {year}</span>
+      <span aria-hidden="true">•</span>
+      <span>{SITE.title}</span>
+    </div>
+
+    <div
+      role="group"
+      class="mb-4 mt-1 inline-flex gap-1 rounded-full border border-line bg-panel/60 p-1 text-xs text-muted dark:border-night-line dark:bg-night-panel-strong dark:text-night-muted"
+      aria-label="外观主题"
+    >
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="light"
+        aria-pressed="false"
+      >
+        <Icon name="sun" class="size-3.5" />
+        <span>浅色</span>
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="dark"
+        aria-pressed="false"
+      >
+        <Icon name="moon" class="size-3.5" />
+        <span>深色</span>
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="miku"
+        aria-pressed="false"
+      >
+        <Icon name="palette" class="size-3.5" />
+        <span>初音</span>
+      </button>
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-option="system"
+        aria-pressed="true"
+      >
+        <Icon name="monitor" class="size-3.5" />
+        <span>跟随系统</span>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs">
+      <span>构建时间：{buildTime}</span>
+      <a
+        href="/feed.xml"
+        class="inline-flex items-center gap-1 transition-colors hover:text-accent dark:hover:text-night-accent"
+        aria-label="RSS 订阅"
+      >
+        <Icon name="rss" class="size-3.5" />
+        <span>RSS</span>
+      </a>
+    </div>
+  </div>
+</footer>

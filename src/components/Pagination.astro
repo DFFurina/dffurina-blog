@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  page: number;
+  totalPages: number;
+  base: string;
+}
+
+const { page, totalPages, base } = Astro.props;
+
+const pageHref = (value: number) =>
+  value <= 1 ? base : `${base}page/${value}/`;
+---
+
+{
+  totalPages > 1 && (
+    <nav
+      class="mt-10 flex items-center justify-between text-sm text-muted dark:text-night-muted"
+      aria-label="分页"
+    >
+      <div class="flex w-28 justify-start">
+        {page > 1 ? (
+          <a
+            href={pageHref(page - 1)}
+            class="inline-flex items-center gap-1.5 transition-colors hover:text-accent dark:hover:text-night-accent"
+            rel="prev"
+          >
+            <Icon name="arrow-left" class="size-4" />
+            <span>上一页</span>
+          </a>
+        ) : (
+          <span class="inline-flex items-center gap-1.5 opacity-35">
+            <Icon name="arrow-left" class="size-4" />
+            <span>上一页</span>
+          </span>
+        )}
+      </div>
+
+      <span class="tabular-nums">
+        {page} / {totalPages}
+      </span>
+
+      <div class="flex w-28 justify-end">
+        {page < totalPages ? (
+          <a
+            href={pageHref(page + 1)}
+            class="inline-flex items-center gap-1.5 transition-colors hover:text-accent dark:hover:text-night-accent"
+            rel="next"
+          >
+            <span>下一页</span>
+            <Icon name="arrow-right" class="size-4" />
+          </a>
+        ) : (
+          <span class="inline-flex items-center gap-1.5 opacity-35">
+            <span>下一页</span>
+            <Icon name="arrow-right" class="size-4" />
+          </span>
+        )}
+      </div>
+    </nav>
+  )
+}

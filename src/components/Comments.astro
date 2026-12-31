@@ -1,0 +1,92 @@
+---
+import { GISCUS } from '../config';
+
+const enabled = GISCUS.enabled && GISCUS.repoId && GISCUS.categoryId;
+---
+
+{
+  enabled && (
+    <section
+      class="mt-12 border-t border-line pt-8 dark:border-night-line"
+      data-pagefind-ignore
+    >
+      <div class="mb-5 flex items-end justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-semibold">评论区</h2>
+          <p class="mt-1 text-xs text-muted dark:text-night-muted">
+            由 GitHub Discussions 提供
+          </p>
+        </div>
+      </div>
+
+      <div class="giscus"></div>
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={GISCUS.repo}
+        data-repo-id={GISCUS.repoId}
+        data-category={GISCUS.category}
+        data-category-id={GISCUS.categoryId}
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="light"
+        data-lang="zh-CN"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      ></script>
+
+      <script is:inline>
+        (() => {
+          const sendTheme = () => {
+            const frame = document.querySelector('iframe.giscus-frame');
+            if (!frame) return;
+
+            const root = document.documentElement;
+            const dark = root.classList.contains('dark');
+            const theme =
+              root.dataset.theme === 'miku'
+                ? `https://www.codetea.top/giscus-miku-${dark ? 'dark' : 'light'}.css`
+                : dark
+                  ? 'dark'
+                  : 'light';
+
+            frame.contentWindow?.postMessage(
+              {
+                giscus: {
+                  setConfig: { theme },
+                },
+              },
+              'https://giscus.app',
+            );
+          };
+
+          const host = document.querySelector('.giscus');
+          if (!host) return;
+
+          new MutationObserver(sendTheme).observe(host, {
+            childList: true,
+            subtree: true,
+          });
+
+          document.addEventListener('click', (event) => {
+            const target = event.target;
+            if (
+              target instanceof Element &&
+              target.closest('[data-theme-option]')
+            ) {
+              window.setTimeout(sendTheme, 0);
+            }
+          });
+
+          window
+            .matchMedia('(prefers-color-scheme: dark)')
+            .addEventListener('change', () => window.setTimeout(sendTheme, 0));
+        })();
+      </script>
+    </section>
+  )
+}

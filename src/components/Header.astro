@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../config';
+
+const pathname = Astro.url.pathname;
+const links = [
+  { href: '/', label: '主页', icon: 'house' },
+  { href: '/blog/', label: '文章', icon: 'newspaper' },
+  { href: '/memory/', label: '回忆', icon: 'sparkles' },
+  { href: '/projects/', label: '项目', icon: 'folder-git-2' },
+  { href: '/about/', label: '关于', icon: 'user-round' },
+];
+
+const isActive = (href: string) =>
+  href === '/'
+    ? pathname === '/'
+    : pathname.startsWith(href) ||
+      (href === '/blog/' &&
+        (pathname.startsWith('/categories/') || pathname.startsWith('/tags/')));
+---
+
+<header
+  class="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-5"
+  data-pagefind-ignore
+>
+  <div
+    class="no-scrollbar pointer-events-auto max-w-full overflow-x-auto rounded-full bg-page/90 px-2 py-2 leading-5 shadow-pill ring-1 ring-line-strong/60 backdrop-blur dark:bg-night-panel-strong/90 dark:shadow-black/25 dark:ring-night-line/80"
+  >
+    <nav
+      class="mx-auto flex w-max items-center gap-0.5 sm:gap-1"
+      aria-label="主导航"
+    >
+      <a
+        href="/"
+        class="hidden items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-panel sm:flex dark:hover:bg-night-line"
+        aria-label={`${SITE.author} 首页`}
+      >
+        <img
+          src="/me.png"
+          alt=""
+          width="460"
+          height="460"
+          class="size-7 rounded-full object-cover ring-1 ring-line-strong dark:ring-night-line-strong"
+        />
+        <span class="text-sm font-semibold tracking-tight">{SITE.shortTitle}</span>
+      </a>
+
+      <span
+        class="mx-1 hidden h-4 w-px bg-line dark:bg-night-line sm:block"
+        aria-hidden="true"
+      ></span>
+
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-label={link.label}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class:list={[
+              'flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors',
+              isActive(link.href)
+                ? 'bg-accent-soft text-accent dark:bg-night-accent-soft dark:text-night-accent'
+                : 'text-ink hover:bg-panel dark:text-night-ink dark:hover:bg-night-line',
+            ]}
+          >
+            <Icon name={link.icon} class="hidden size-4 sm:block" />
+            <span>{link.label}</span>
+          </a>
+        ))
+      }
+
+      <a
+        href="/search/"
+        class="ml-0.5 grid size-8 place-items-center rounded-full text-ink transition-colors hover:bg-panel hover:text-accent dark:text-night-ink dark:hover:bg-night-line dark:hover:text-night-accent"
+        aria-label="搜索文章"
+        title="搜索文章（Ctrl/⌘ + K）"
+      >
+        <Icon name="search" class="size-4" />
+      </a>
+    </nav>
+  </div>
+</header>
