@@ -12,6 +12,11 @@ export const SITE = {
 
 export const INTERESTS = ['Minecraft 模组', 'Rust 小工具', 'VEX 机器人'];
 
+export const SERVER = {
+  host: 'play.codetea.top',
+  qqGroup: '1044070034',
+};
+
 export const PROJECTS = [
   {
     name: 'melody-fetch-android',

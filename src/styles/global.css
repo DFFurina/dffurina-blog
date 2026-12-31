@@ -176,6 +176,52 @@ html[data-theme="miku"].dark ::selection {
   .dark .toc-link.is-active {
     color: var(--color-night-accent);
   }
+
+  .server-dot[data-state="online"] {
+    background-color: #22c55e;
+  }
+
+  .server-dot[data-state="offline"] {
+    background-color: #ef4444;
+  }
+
+  .server-dot[data-state="loading"] {
+    background-color: #f59e0b;
+  }
+
+  .server-chart-grid {
+    stroke: var(--color-line);
+    stroke-width: 1;
+  }
+
+  .dark .server-chart-grid {
+    stroke: var(--color-night-line);
+  }
+
+  .server-chart-label {
+    fill: var(--color-muted);
+    font-size: 11px;
+  }
+
+  .dark .server-chart-label {
+    fill: var(--color-night-muted);
+  }
+
+  .server-chart-line {
+    stroke: var(--color-accent);
+  }
+
+  .dark .server-chart-line {
+    stroke: var(--color-night-accent);
+  }
+
+  .server-chart-point {
+    fill: var(--color-accent);
+  }
+
+  .dark .server-chart-point {
+    fill: var(--color-night-accent);
+  }
 }
 
 .title-fade-in {

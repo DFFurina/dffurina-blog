@@ -1,0 +1,635 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SERVER } from '../config';
+
+const { host, qqGroup } = SERVER;
+---
+
+<BaseLayout title="服务器" description={`${host} 的 Minecraft 服务器状态、在线玩家和历史人数。`}>
+  <div class="mx-auto max-w-4xl px-5 pb-16 pt-28 sm:px-6 sm:pt-32" data-server data-host={host}>
+    <header class="pb-10 text-center">
+      <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-6xl">
+        服务器
+      </h1>
+      <p class="mt-3 text-base leading-7 text-muted dark:text-night-muted sm:text-lg">
+        Minecraft Java 服务器状态
+      </p>
+    </header>
+
+    <div class="space-y-6">
+      <section class="rounded-2xl border border-line/80 bg-page/70 p-5 sm:p-6 dark:border-night-line dark:bg-night-panel/60">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-4">
+            <div class="relative size-16 shrink-0 overflow-hidden rounded-xl bg-panel dark:bg-night-panel-strong">
+              <img data-server-icon alt="" class="size-16 object-cover" hidden />
+              <div data-icon-fallback class="grid size-16 place-items-center text-muted dark:text-night-muted">
+                <Icon name="server" class="size-8" />
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium" aria-live="polite">
+                <span class="server-dot size-2.5 rounded-full" data-status-dot data-state="loading"></span>
+                <span data-status-text>正在查询…</span>
+                <span class="text-xs font-normal text-faint dark:text-night-faint" data-status-note></span>
+              </div>
+              <h2 class="mt-1 break-all text-2xl font-bold tracking-tight sm:text-3xl">
+                {host}
+              </h2>
+              <p class="mt-1 text-sm text-muted dark:text-night-muted" data-status-version>
+                Minecraft Java 服务器
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:bg-panel hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:bg-night-line dark:hover:text-night-ink"
+            data-copy={host}
+          >
+            <span data-copy-text>复制地址</span>
+          </button>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl bg-panel/60 px-4 py-3 dark:bg-night-panel-strong/60">
+            <p class="text-xs text-muted dark:text-night-muted">在线玩家</p>
+            <p class="mt-1 text-xl font-bold tabular-nums">
+              <span data-players>—</span>
+              <span class="text-sm font-normal text-muted dark:text-night-muted">
+                / <span data-max-players>—</span>
+              </span>
+            </p>
+          </div>
+          <div class="rounded-xl bg-panel/60 px-4 py-3 dark:bg-night-panel-strong/60">
+            <p class="text-xs text-muted dark:text-night-muted">检测延迟</p>
+            <p class="mt-1 text-xl font-bold tabular-nums" data-ping>—</p>
+          </div>
+          <div class="min-w-0 rounded-xl bg-panel/60 px-4 py-3 dark:bg-night-panel-strong/60">
+            <p class="text-xs text-muted dark:text-night-muted">版本</p>
+            <p class="mt-1 truncate text-sm font-semibold" data-version>—</p>
+          </div>
+          <div class="min-w-0 rounded-xl bg-panel/60 px-4 py-3 dark:bg-night-panel-strong/60">
+            <p class="text-xs text-muted dark:text-night-muted">最近更新</p>
+            <p class="mt-1 truncate text-sm font-semibold tabular-nums" data-updated>—</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-line/80 bg-page/70 p-5 sm:p-6 dark:border-night-line dark:bg-night-panel/60">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-semibold">在线人数变化</h2>
+            <p class="mt-1 text-sm text-muted dark:text-night-muted" data-chart-summary>正在加载历史数据…</p>
+          </div>
+          <div
+            role="group"
+            aria-label="历史时间范围"
+            class="inline-flex gap-1 rounded-full border border-line bg-panel/60 p-1 text-xs text-muted dark:border-night-line dark:bg-night-panel-strong dark:text-night-muted"
+          >
+            <button type="button" class="theme-option" data-period="24h" aria-pressed="true">24 小时</button>
+            <button type="button" class="theme-option" data-period="7d" aria-pressed="false">7 天</button>
+            <button type="button" class="theme-option" data-period="30d" aria-pressed="false">30 天</button>
+          </div>
+        </div>
+
+        <div class="mt-5 overflow-hidden rounded-xl border border-line/70 bg-panel/30 p-2 dark:border-night-line/70 dark:bg-night-panel-strong/30">
+          <svg data-chart class="h-auto w-full" viewBox="0 0 720 240" role="img" aria-label="在线人数变化折线图"></svg>
+          <p data-chart-empty class="hidden py-16 text-center text-sm text-muted dark:text-night-muted">
+            暂无历史采样数据。
+          </p>
+        </div>
+        <p class="mt-3 text-xs leading-5 text-faint dark:text-night-faint">
+          数据来自 MCAPI.TR，按小时或更长时段汇总；空白表示该时段没有采样。
+        </p>
+      </section>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <section class="rounded-2xl border border-line/80 bg-page/70 p-5 sm:p-6 dark:border-night-line dark:bg-night-panel/60">
+          <h2 class="text-lg font-semibold">MOTD</h2>
+          <div class="mt-4 min-h-[3.5rem] space-y-1 text-base leading-7" data-motd>
+            <p class="text-muted dark:text-night-muted">正在读取 MOTD…</p>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-line/80 bg-page/70 p-5 sm:p-6 dark:border-night-line dark:bg-night-panel/60">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-lg font-semibold">在线玩家</h2>
+            <span class="text-sm tabular-nums text-muted dark:text-night-muted" data-player-count>—</span>
+          </div>
+          <ul class="mt-4 grid gap-2 sm:grid-cols-2" data-player-list></ul>
+          <p class="mt-4 hidden text-sm text-muted dark:text-night-muted" data-player-empty>
+            当前没有玩家在线。
+          </p>
+        </section>
+      </div>
+
+      <section class="rounded-2xl border border-line/80 bg-page/70 p-5 sm:p-6 dark:border-night-line dark:bg-night-panel/60">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-sm text-muted dark:text-night-muted">QQ 群</p>
+            <p class="mt-1 text-2xl font-bold tracking-wide tabular-nums">{qqGroup}</p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-line-strong hover:bg-panel hover:text-ink dark:border-night-line dark:text-night-muted dark:hover:bg-night-line dark:hover:text-night-ink"
+            data-copy={qqGroup}
+          >
+            <Icon name="message-square-text" class="size-4" />
+            <span data-copy-text>复制群号</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('[data-server]');
+      if (!root) return;
+
+      const host = root.dataset.host;
+      const api = 'https://mcapi.tr/api/v1';
+      const q = (selector) => root.querySelector(selector);
+      const qa = (selector) => [...root.querySelectorAll(selector)];
+
+      const els = {
+        dot: q('[data-status-dot]'),
+        status: q('[data-status-text]'),
+        note: q('[data-status-note]'),
+        players: q('[data-players]'),
+        maxPlayers: q('[data-max-players]'),
+        ping: q('[data-ping]'),
+        version: q('[data-version]'),
+        updated: q('[data-updated]'),
+        motd: q('[data-motd]'),
+        icon: q('[data-server-icon]'),
+        iconFallback: q('[data-icon-fallback]'),
+        playerList: q('[data-player-list]'),
+        playerEmpty: q('[data-player-empty]'),
+        playerCount: q('[data-player-count]'),
+        chart: q('[data-chart]'),
+        chartEmpty: q('[data-chart-empty]'),
+        chartSummary: q('[data-chart-summary]'),
+        periodButtons: qa('[data-period]'),
+      };
+
+      const setText = (element, text) => {
+        if (element) element.textContent = text;
+      };
+
+      const paragraph = (text) => {
+        const node = document.createElement('p');
+        node.textContent = text;
+        return node;
+      };
+
+      const formatDateTime = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '—';
+        return new Intl.DateTimeFormat('zh-CN', {
+          timeZone: 'Asia/Shanghai',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(date);
+      };
+
+      const setStatus = (state, text, note = '') => {
+        if (els.dot) els.dot.dataset.state = state;
+        setText(els.status, text);
+        setText(els.note, note);
+      };
+
+      const showPlayerEmpty = (text) => {
+        if (els.playerEmpty) {
+          els.playerEmpty.textContent = text;
+          els.playerEmpty.classList.remove('hidden');
+        }
+      };
+
+      const hidePlayerEmpty = () => {
+        if (els.playerEmpty) els.playerEmpty.classList.add('hidden');
+      };
+
+      const renderOffline = () => {
+        setStatus('offline', '离线', '');
+        setText(els.players, '—');
+        setText(els.maxPlayers, '—');
+        setText(els.ping, '—');
+        setText(els.version, '—');
+        setText(els.updated, '—');
+        if (els.motd) els.motd.replaceChildren(paragraph('服务器当前不在线。'));
+        if (els.playerList) els.playerList.replaceChildren();
+        setText(els.playerCount, '—');
+        showPlayerEmpty('服务器离线，暂无在线玩家。');
+      };
+
+      const renderPlayer = (player) => {
+        const item = document.createElement('li');
+        item.className =
+          'flex items-center gap-2 rounded-xl bg-panel/60 px-3 py-2 dark:bg-night-panel-strong/60';
+
+        const avatar = document.createElement('span');
+        avatar.className =
+          'relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-md bg-panel-strong text-xs font-semibold text-muted dark:bg-night-line dark:text-night-muted';
+        const name = String(player.name || '未知玩家');
+        avatar.textContent = name.slice(0, 1).toUpperCase();
+
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.className = 'absolute inset-0 size-8 object-cover';
+        image.src = `https://mc-heads.net/avatar/${encodeURIComponent(player.id || name)}/40`;
+        image.addEventListener('error', () => image.remove());
+        avatar.append(image);
+
+        const label = document.createElement('span');
+        label.className = 'min-w-0 truncate text-sm font-medium';
+        label.textContent = name;
+        label.title = name;
+
+        item.append(avatar, label);
+        return item;
+      };
+
+      const renderStatus = (data) => {
+        if (!data || data.online !== true) {
+          renderOffline();
+          return;
+        }
+
+        setStatus('online', '在线', data.stale ? '（缓存数据）' : '');
+        setText(els.players, String(data.players?.online ?? 0));
+        setText(els.maxPlayers, String(data.players?.max ?? '—'));
+        setText(
+          els.ping,
+          data.roundTripLatency != null
+            ? `${Math.round(data.roundTripLatency)} ms`
+            : '—',
+        );
+        setText(els.version, data.version?.name || '—');
+        setText(els.updated, data.observed_at ? formatDateTime(data.observed_at) : '—');
+
+        if (data.favicon) {
+          if (els.icon) {
+            els.icon.src = data.favicon;
+            els.icon.hidden = false;
+          }
+          if (els.iconFallback) els.iconFallback.hidden = true;
+        } else {
+          if (els.icon) els.icon.hidden = true;
+          if (els.iconFallback) els.iconFallback.hidden = false;
+        }
+
+        const motdLines = String(data.motd?.clean ?? '').split('\n');
+        if (els.motd) {
+          if (motdLines.length === 1 && motdLines[0] === '') {
+            els.motd.replaceChildren(paragraph('服务器没有设置 MOTD。'));
+          } else {
+            els.motd.replaceChildren(
+              ...motdLines.map((line) =>
+                paragraph(line === '' ? '\u00a0' : line),
+              ),
+            );
+          }
+        }
+
+        const sample = Array.isArray(data.players?.sample)
+          ? data.players.sample
+          : [];
+        if (els.playerList) els.playerList.replaceChildren();
+        if (sample.length > 0) {
+          hidePlayerEmpty();
+          for (const player of sample) {
+            if (els.playerList) els.playerList.append(renderPlayer(player));
+          }
+        } else {
+          showPlayerEmpty(
+            (data.players?.online ?? 0) > 0
+              ? '服务器没有公开在线玩家列表。'
+              : '当前没有玩家在线。',
+          );
+        }
+        setText(
+          els.playerCount,
+          `${data.players?.online ?? sample.length} / ${data.players?.max ?? '—'}`,
+        );
+      };
+
+      const loadStatus = async (showLoading = false) => {
+        if (showLoading) setStatus('loading', '正在查询…');
+        try {
+          const response = await fetch(
+            `${api}/status/${encodeURIComponent(host)}`,
+            { headers: { Accept: 'application/json' } },
+          );
+          const data = await response.json().catch(() => null);
+          if (!response.ok || !data || data.online !== true) {
+            renderOffline();
+            return;
+          }
+          renderStatus(data);
+        } catch {
+          renderOffline();
+        }
+      };
+
+      const svgElement = (name, attributes = {}) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+        for (const [key, value] of Object.entries(attributes)) {
+          node.setAttribute(key, String(value));
+        }
+        return node;
+      };
+
+      const niceMax = (value) => {
+        if (value <= 1) return 1;
+        const power = 10 ** Math.floor(Math.log10(value));
+        const ratio = value / power;
+        const nice = ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 5 ? 5 : 10;
+        return nice * power;
+      };
+
+      const formatTick = (value) =>
+        Number.isInteger(value) ? String(value) : value.toFixed(1);
+
+      let period = '24h';
+      let history = null;
+
+      const formatAxisTime = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        return new Intl.DateTimeFormat(
+          'zh-CN',
+          period === '24h'
+            ? {
+                timeZone: 'Asia/Shanghai',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+              }
+            : {
+                timeZone: 'Asia/Shanghai',
+                month: '2-digit',
+                day: '2-digit',
+              },
+        ).format(date);
+      };
+
+      const renderChartSummary = () => {
+        const points = history?.points ?? [];
+        const summary = history?.summary ?? {};
+        let total = 0;
+        let weight = 0;
+
+        for (const point of points) {
+          if (point.average_players != null && point.samples > 0) {
+            total += point.average_players * point.samples;
+            weight += point.samples;
+          }
+        }
+
+        if (weight === 0) {
+          setText(els.chartSummary, '暂无历史采样数据。');
+          return;
+        }
+
+        const average = (total / weight).toFixed(1);
+        const peak = summary.peak_players ?? '—';
+        const rate =
+          summary.observed_online_percentage != null
+            ? `${summary.observed_online_percentage}%`
+            : '—';
+        setText(
+          els.chartSummary,
+          `峰值 ${peak} 人 · 平均 ${average} 人 · 在线率 ${rate}`,
+        );
+      };
+
+      const drawChart = () => {
+        const svg = els.chart;
+        if (!svg) return;
+
+        svg.replaceChildren();
+        const points = history?.points ?? [];
+        const valid = points.filter((point) => point.average_players != null);
+
+        if (valid.length === 0) {
+          svg.classList.add('hidden');
+          if (els.chartEmpty) els.chartEmpty.classList.remove('hidden');
+          return;
+        }
+
+        svg.classList.remove('hidden');
+        if (els.chartEmpty) els.chartEmpty.classList.add('hidden');
+
+        const width = 720;
+        const height = 240;
+        const padLeft = 40;
+        const padRight = 16;
+        const padTop = 16;
+        const padBottom = 30;
+        const times = points.map((point) => Date.parse(point.timestamp));
+        const minTime = Math.min(...times);
+        const maxTime = Math.max(...times);
+        const maxValue = Math.max(
+          ...valid.map((point) => point.average_players),
+        );
+        const yMax = niceMax(maxValue);
+
+        const xOf = (time) =>
+          maxTime === minTime
+            ? (padLeft + width - padRight) / 2
+            : padLeft +
+              ((time - minTime) / (maxTime - minTime)) *
+                (width - padLeft - padRight);
+        const yOf = (value) =>
+          height - padBottom - (value / yMax) * (height - padTop - padBottom);
+
+        for (let i = 0; i <= 4; i += 1) {
+          const value = (yMax * i) / 4;
+          const y = yOf(value);
+          svg.append(
+            svgElement('line', {
+              x1: padLeft,
+              x2: width - padRight,
+              y1: y,
+              y2: y,
+              class: 'server-chart-grid',
+            }),
+          );
+          const label = svgElement('text', {
+            x: padLeft - 8,
+            y: y + 4,
+            'text-anchor': 'end',
+            class: 'server-chart-label',
+          });
+          label.textContent = formatTick(value);
+          svg.append(label);
+        }
+
+        const labelIndexes = [
+          ...new Set([
+            0,
+            Math.floor((points.length - 1) / 3),
+            Math.floor(((points.length - 1) * 2) / 3),
+            points.length - 1,
+          ]),
+        ];
+        labelIndexes.forEach((index, labelIndex) => {
+          const point = points[index];
+          if (!point) return;
+          const label = svgElement('text', {
+            x: xOf(Date.parse(point.timestamp)),
+            y: height - 8,
+            'text-anchor':
+              labelIndex === 0
+                ? 'start'
+                : labelIndex === labelIndexes.length - 1
+                  ? 'end'
+                  : 'middle',
+            class: 'server-chart-label',
+          });
+          label.textContent = formatAxisTime(point.timestamp);
+          svg.append(label);
+        });
+
+        let path = '';
+        let started = false;
+        for (const point of points) {
+          if (point.average_players == null) {
+            started = false;
+            continue;
+          }
+          const x = xOf(Date.parse(point.timestamp));
+          const y = yOf(point.average_players);
+          path += `${started ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `;
+          started = true;
+        }
+
+        if (path) {
+          svg.append(
+            svgElement('path', {
+              d: path,
+              fill: 'none',
+              class: 'server-chart-line',
+              'stroke-width': 2,
+              'stroke-linejoin': 'round',
+              'stroke-linecap': 'round',
+            }),
+          );
+        }
+
+        if (points.length <= 60) {
+          for (const point of valid) {
+            svg.append(
+              svgElement('circle', {
+                cx: xOf(Date.parse(point.timestamp)),
+                cy: yOf(point.average_players),
+                r: 3,
+                class: 'server-chart-point',
+              }),
+            );
+          }
+        }
+      };
+
+      const loadHistory = async () => {
+        setText(els.chartSummary, '正在加载历史数据…');
+        try {
+          const response = await fetch(
+            `${api}/history/${encodeURIComponent(host)}?period=${period}`,
+            { headers: { Accept: 'application/json' } },
+          );
+          const data = await response.json().catch(() => null);
+          if (!response.ok || !data?.success) throw new Error('history');
+          history = data.data;
+          renderChartSummary();
+          drawChart();
+        } catch {
+          history = null;
+          setText(els.chartSummary, '历史数据暂时不可用。');
+          if (els.chart) {
+            els.chart.replaceChildren();
+            els.chart.classList.add('hidden');
+          }
+          if (els.chartEmpty) els.chartEmpty.classList.remove('hidden');
+        }
+      };
+
+      els.periodButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          period = button.dataset.period || '24h';
+          els.periodButtons.forEach((item) => {
+            item.setAttribute(
+              'aria-pressed',
+              String(item === button),
+            );
+          });
+          loadHistory();
+        });
+      });
+
+      if (els.icon) {
+        els.icon.addEventListener('error', () => {
+          els.icon.hidden = true;
+          if (els.iconFallback) els.iconFallback.hidden = false;
+        });
+      }
+
+      const copyText = async (text, button) => {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.append(area);
+          area.select();
+          document.execCommand('copy');
+          area.remove();
+        }
+
+        const label = button.querySelector('[data-copy-text]');
+        if (!label) return;
+        const original = label.textContent;
+        label.textContent = '已复制';
+        window.setTimeout(() => {
+          label.textContent = original;
+        }, 1600);
+      };
+
+      document.addEventListener('click', (event) => {
+        const target =
+          event.target instanceof Element
+            ? event.target.closest('[data-copy]')
+            : null;
+        if (!target) return;
+        copyText(target.getAttribute('data-copy') || '', target);
+      });
+
+      loadStatus(true);
+      loadHistory();
+
+      window.setInterval(() => {
+        if (!document.hidden) loadStatus();
+      }, 60000);
+
+      window.setInterval(() => {
+        if (!document.hidden) loadHistory();
+      }, 300000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          loadStatus();
+          loadHistory();
+        }
+      });
+    })();
+  </script>
+</BaseLayout>
